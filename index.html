@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tuyo Health · CAC by State</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f4f0;
+  --white: #ffffff;
+  --ink: #18181b;
+  --ink2: #52525b;
+  --ink3: #a1a1aa;
+  --border: #e4e4e7;
+  --border2: #d1d5db;
+  --green: #15803d;
+  --green-bg: #f0fdf4;
+  --green-bar: #4ade80;
+  --amber: #b45309;
+  --amber-bg: #fffbeb;
+  --amber-bar: #fbbf24;
+  --red: #b91c1c;
+  --red-bg: #fff1f2;
+  --target-line: #ef4444;
+  --on: #22c55e;
+  --off: #94a3b8;
+  --todo: #e2e8f0;
+  --pr-accent: #6366f1;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.04), 0 10px 30px rgba(0,0,0,0.06);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { font-size:14px; }
+body {
+  background: var(--bg);
+  font-family: 'DM Sans', sans-serif;
+  color: var(--ink);
+  min-height: 100vh;
+}
+a { color: inherit; text-decoration: none; }
+button {
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  border: none;
+  outline: none;
+}
+
+/* ── SETUP SCREEN ─────────────────────── */
+#setup-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px;
+}
+.setup-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 40px;
+  max-width: 520px;
+  width: 100%;
+  box-shadow: var(--shadow-md);
+}
+.setup-logo {
+  font-family: 'Instrument Serif', serif;
+  font-size: 22px;
+  margin-bottom: 24px;
+  color: var(--ink);
+}
+.setup-logo span { color: var(--pr-accent); }
+.setup-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  letter-spacing: -0.02em;
+}
+.setup-subtitle {
+  font-size: 13px;
+  color: var(--ink2);
+  margin-bottom: 28px;
+  line-height: 1.6;
+}
+.setup-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 6px;
+}
+.setup-input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: 'DM Mono', monospace;
+  color: var(--ink);
+  background: var(--bg);
+  margin-bottom: 16px;
+  transition: border-color 0.15s;
+}
+.setup-input:focus { outline: none; border-color: var(--pr-accent); }
+.setup-input::placeholder { color: var(--ink3); }
+.setup-btn {
+  width: 100%;
+  padding: 11px;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: opacity 0.15s;
+  margin-bottom: 20px;
+}
+.setup-btn:hover { opacity: 0.85; }
+.setup-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.setup-instructions {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 12px;
+  color: var(--ink2);
+  line-height: 1.7;
+}
+.setup-instructions strong { color: var(--ink); }
+.setup-instructions ol { padding-left: 16px; }
+.setup-error {
+  font-size: 12px;
+  color: var(--red);
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  background: var(--red-bg);
+  border-radius: 6px;
+  display: none;
+}
+
+/* ── DASHBOARD ────────────────────────── */
+#dashboard { display: none; }
+
+/* TOPBAR */
+.topbar {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  height: 56px;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar-logo {
+  font-family: 'Instrument Serif', serif;
+  font-size: 18px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.topbar-logo span { color: var(--pr-accent); }
+.topbar-sep { width: 1px; height: 20px; background: var(--border); }
+.topbar-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink2);
+  white-space: nowrap;
+}
+.topbar-spacer { flex: 1; }
+.topbar-updated {
+  font-size: 11px;
+  color: var(--ink3);
+  font-family: 'DM Mono', monospace;
+  white-space: nowrap;
+}
+.topbar-updated .dot {
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green-bar);
+  margin-right: 5px;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.btn-refresh {
+  padding: 6px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink2);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s;
+}
+.btn-refresh:hover { background: var(--border); }
+.btn-refresh.spinning .icon { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.btn-settings {
+  padding: 6px 10px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--ink3);
+  transition: all 0.15s;
+}
+.btn-settings:hover { color: var(--ink); border-color: var(--ink3); }
+
+/* SUMMARY STRIP */
+.summary-strip {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 32px;
+  display: flex;
+  gap: 28px;
+  align-items: center;
+  overflow-x: auto;
+}
+.summary-stat { flex-shrink: 0; }
+.summary-stat .label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 2px;
+}
+.summary-stat .value {
+  font-family: 'DM Mono', monospace;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+.summary-stat .value.green { color: var(--green); }
+.summary-stat .value.amber { color: var(--amber); }
+.summary-sep { width: 1px; height: 28px; background: var(--border); flex-shrink: 0; }
+.filter-row { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+.filter-label { font-size: 11px; color: var(--ink3); }
+.filter-btn {
+  padding: 4px 10px;
+  border: 1px solid var(--border2);
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink2);
+  background: transparent;
+  transition: all 0.15s;
+  cursor: pointer;
+}
+.filter-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* MAIN CONTENT */
+.main {
+  padding: 28px 32px 60px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* TARGET EXPLAINER */
+.target-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.target-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--red-bg);
+  border: 1px solid #fecaca;
+  border-radius: 99px;
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--red);
+}
+.target-chip .dash {
+  width: 14px; height: 2px;
+  background: repeating-linear-gradient(to right, var(--target-line) 0, var(--target-line) 4px, transparent 4px, transparent 7px);
+}
+.target-note { font-size: 11px; color: var(--ink3); }
+
+/* STATE GRID */
+.state-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+/* STATE CARD */
+.state-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.15s;
+}
+.state-card:hover { box-shadow: var(--shadow-md); }
+.state-card.pr-card { border-left: 3px solid var(--pr-accent); }
+
+.card-header {
+  padding: 16px 18px 14px;
+  cursor: pointer;
+  user-select: none;
+}
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.card-state-name {
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  flex: 1;
+}
+.card-baseline-tag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pr-accent);
+  background: #eef2ff;
+  border-radius: 4px;
+  padding: 2px 6px;
+  margin-top: 1px;
+}
+.card-cac {
+  font-family: 'DM Mono', monospace;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.card-cac.green { color: var(--green); }
+.card-cac.amber { color: var(--amber); }
+.card-cac.red   { color: var(--red); }
+.card-cac.none  { color: var(--ink3); font-size: 14px; margin-top: 3px; }
+
+.card-bar-wrap {
+  position: relative;
+  height: 6px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: visible;
+  margin-bottom: 10px;
+}
+.card-bar {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.7s cubic-bezier(.16,1,.3,1);
+  max-width: 100%;
+}
+.card-bar.green { background: var(--green-bar); }
+.card-bar.amber { background: var(--amber-bar); }
+.card-bar.red   { background: #f87171; }
+.card-target-tick {
+  position: absolute;
+  top: -5px;
+  width: 2px;
+  height: 16px;
+  border-radius: 1px;
+  background: var(--target-line);
+  opacity: 0.6;
+}
+.card-meta {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.card-meta-item {
+  font-size: 11px;
+  color: var(--ink3);
+}
+.card-meta-item span { color: var(--ink2); font-weight: 500; }
+.card-vs-pr {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+.card-vs-pr.better { background: var(--green-bg); color: var(--green); }
+.card-vs-pr.worse  { background: var(--amber-bg); color: var(--amber); }
+.card-vs-pr.same   { background: var(--bg); color: var(--ink3); }
+
+/* STATUS DOTS ROW */
+.status-row {
+  display: flex;
+  gap: 10px;
+  padding: 8px 18px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--ink3);
+}
+.status-pill .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+}
+.status-pill .dot.on   { background: var(--on); }
+.status-pill .dot.off  { background: var(--off); }
+.status-pill .dot.todo { background: var(--border2); border: 1px dashed var(--ink3); }
+.status-pill strong { color: var(--ink2); }
+
+/* CAMPAIGNS DRAWER */
+.card-expand-btn {
+  width: 100%;
+  padding: 9px 18px;
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink3);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.1s;
+}
+.card-expand-btn:hover { background: var(--bg); color: var(--ink2); }
+.expand-arrow { transition: transform 0.2s; font-size: 10px; }
+.expanded .expand-arrow { transform: rotate(180deg); }
+
+.campaigns-drawer {
+  display: none;
+  border-top: 1px solid var(--border);
+}
+.campaigns-drawer.open { display: block; }
+.campaigns-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.campaigns-table th {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  padding: 8px 18px 6px;
+  text-align: left;
+  background: #fafafa;
+  border-bottom: 1px solid var(--border);
+}
+.campaigns-table th:last-child { text-align: right; }
+.campaigns-table td {
+  padding: 7px 18px;
+  font-size: 11.5px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.campaigns-table tr:last-child td { border-bottom: none; }
+.campaigns-table tr.status-off td { opacity: 0.5; }
+.campaigns-table tr.status-todo td { opacity: 0.35; }
+.campaigns-table tr:hover td { background: var(--bg); }
+
+.camp-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.camp-status.on   { background: #dcfce7; color: #166534; }
+.camp-status.off  { background: #f1f5f9; color: #64748b; }
+.camp-status.todo { background: #f8fafc; color: #94a3b8; border: 1px dashed #cbd5e1; }
+.camp-name { color: var(--ink2); max-width: 200px; }
+.camp-ch { font-size: 10px; color: var(--ink3); font-family: 'DM Mono', monospace; }
+.camp-rx { font-family: 'DM Mono', monospace; color: var(--ink2); }
+.camp-cac { font-family: 'DM Mono', monospace; font-weight: 500; text-align: right; }
+.camp-cac.green { color: var(--green); }
+.camp-cac.amber { color: var(--amber); }
+.camp-cac.none  { color: var(--ink3); }
+.camp-note { font-size: 10px; color: var(--amber); font-style: italic; }
+
+/* LOADING / ERROR */
+.loading-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(245,244,240,0.8);
+  backdrop-filter: blur(4px);
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  flex-direction: column;
+  gap: 12px;
+}
+.loading-overlay.show { display: flex; }
+.loading-spinner {
+  width: 32px; height: 32px;
+  border: 2px solid var(--border);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+.loading-text { font-size: 13px; color: var(--ink2); }
+
+.error-banner {
+  display: none;
+  margin: 20px 32px;
+  padding: 14px 18px;
+  background: var(--red-bg);
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--red);
+  line-height: 1.6;
+}
+.error-banner.show { display: block; }
+.error-banner strong { font-weight: 600; }
+
+/* EMPTY STATE */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--ink3);
+}
+.empty-state .icon { font-size: 32px; margin-bottom: 12px; }
+.empty-state p { font-size: 13px; }
+
+/* LOW VOL TAG */
+.low-vol-tag {
+  font-size: 9px;
+  background: #fff7ed;
+  color: #c2410c;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+/* TABS */
+.setup-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0;
+}
+.setup-tab {
+  padding: 8px 14px 10px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink3);
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.setup-tab:hover { color: var(--ink2); }
+.setup-tab.active { color: var(--ink); border-bottom-color: var(--ink); }
+.tab-recommended {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: #dcfce7;
+  color: var(--green);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+/* DROP ZONE */
+.drop-zone {
+  border: 2px dashed var(--border2);
+  border-radius: 12px;
+  padding: 36px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 16px;
+  background: var(--bg);
+}
+.drop-zone:hover, .drop-zone.dragover {
+  border-color: var(--pr-accent);
+  background: #eef2ff;
+}
+.drop-icon { font-size: 28px; margin-bottom: 10px; }
+.drop-primary { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+.drop-secondary { font-size: 12px; color: var(--ink3); }
+
+/* topbar upload btn */
+.btn-upload {
+  padding: 6px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink2);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s;
+  cursor: pointer;
+}
+.btn-upload:hover { background: var(--border); }
+.state-card {
+  opacity: 0;
+  transform: translateY(8px);
+  animation: cardIn 0.4s ease forwards;
+}
+@keyframes cardIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 640px) {
+  .topbar { padding: 0 16px; gap: 10px; }
+  .summary-strip { padding: 12px 16px; }
+  .main { padding: 20px 16px 40px; }
+  .state-grid { grid-template-columns: 1fr; }
+  .filter-row { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── SETUP SCREEN ─────────────────────────── -->
+<div id="setup-screen">
+  <div class="setup-card">
+    <div class="setup-logo">Tuyo <span>Health</span></div>
+    <div class="setup-title">Load your Budget Calculator</div>
+
+    <!-- TABS -->
+    <div class="setup-tabs">
+      <button class="setup-tab active" id="tab-upload" onclick="switchTab('upload')">
+        📂 Upload CSV <span class="tab-recommended">recommended</span>
+      </button>
+      <button class="setup-tab" id="tab-url" onclick="switchTab('url')">
+        🔗 Google Sheets URL
+      </button>
+    </div>
+
+    <!-- UPLOAD TAB -->
+    <div id="panel-upload">
+      <div class="setup-subtitle">
+        Export your Budget Calculator as a CSV and drag it here — or click to pick the file. Works instantly, no internet required. Just re-upload whenever you want fresh data.
+      </div>
+      <div class="drop-zone" id="drop-zone"
+        onclick="document.getElementById('csv-file-input').click()"
+        ondragover="handleDragOver(event)"
+        ondragleave="handleDragLeave(event)"
+        ondrop="handleDrop(event)">
+        <div class="drop-icon">⬆</div>
+        <div class="drop-primary">Drop CSV file here or click to browse</div>
+        <div class="drop-secondary">Budget Calculator → File → Download → CSV</div>
+      </div>
+      <input type="file" id="csv-file-input" accept=".csv" style="display:none" onchange="handleFileInput(event)">
+      <div class="setup-error" id="upload-error"></div>
+    </div>
+
+    <!-- URL TAB -->
+    <div id="panel-url" style="display:none">
+      <div class="setup-subtitle">
+        Paste a published Google Sheets CSV URL. <strong>Note:</strong> this only works when the dashboard is hosted on a server — not as a local file. If you're opening the HTML file directly, use the CSV upload instead.
+      </div>
+      <div class="setup-label">Published CSV URL</div>
+      <input type="text" id="sheet-url-input" class="setup-input"
+        placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?output=csv" />
+      <div class="setup-label">Sheet GID (from URL — leave blank for first tab)</div>
+      <input type="text" id="sheet-gid-input" class="setup-input" placeholder="261590823" />
+      <div class="setup-error" id="setup-error"></div>
+      <button class="setup-btn" id="connect-btn" onclick="connectSheet()">Connect & Load Dashboard</button>
+      <div class="setup-instructions">
+        <strong>How to get the CSV URL:</strong>
+        <ol>
+          <li>In Google Sheets: <strong>File → Share → Publish to web</strong></li>
+          <li>Select the sheet tab, set format to <strong>CSV</strong></li>
+          <li>Click <strong>Publish</strong> — copy the URL it gives you</li>
+        </ol>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── DASHBOARD ────────────────────────────── -->
+<div id="dashboard">
+  <div class="topbar">
+    <div class="topbar-logo">Tuyo <span>Health</span></div>
+    <div class="topbar-sep"></div>
+    <div class="topbar-title">CAC by State</div>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-updated">
+      <span class="dot"></span>
+      <span id="last-updated">—</span>
+    </div>
+    <button class="btn-refresh" id="refresh-btn" onclick="loadData()">
+      <span class="icon">↻</span> Refresh
+    </button>
+    <button class="btn-upload" onclick="document.getElementById('topbar-file-input').click()" title="Upload new CSV">
+      📂 New CSV
+    </button>
+    <input type="file" id="topbar-file-input" accept=".csv" style="display:none" onchange="handleFileInput(event)">
+    <button class="btn-settings" onclick="showSetup()" title="Reconfigure">⚙</button>
+  </div>
+
+  <div class="summary-strip">
+    <div class="summary-stat">
+      <div class="label">Blended CAC</div>
+      <div class="value" id="sum-cac-blended">—</div>
+    </div>
+    <div class="summary-sep"></div>
+    <div class="summary-stat">
+      <div class="label">Total Rx</div>
+      <div class="value" id="sum-total-rx">—</div>
+    </div>
+    <div class="summary-sep"></div>
+    <div class="summary-stat">
+      <div class="label">Total Spend</div>
+      <div class="value" id="sum-total-spend">—</div>
+    </div>
+    <div class="summary-sep"></div>
+    <div class="summary-stat">
+      <div class="label">Meta CAC</div>
+      <div class="value" id="sum-cac-meta">—</div>
+    </div>
+    <div class="summary-sep"></div>
+    <div class="summary-stat">
+      <div class="label">Google CAC</div>
+      <div class="value" id="sum-cac-google">—</div>
+    </div>
+    <div class="summary-sep"></div>
+    <div class="summary-stat">
+      <div class="label">Target CAC</div>
+      <div class="value">$350</div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Show campaigns:</span>
+      <button class="filter-btn active" id="filter-on" onclick="setFilter('on')">ON only</button>
+      <button class="filter-btn" id="filter-all" onclick="setFilter('all')">All</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="target-row">
+      <div class="target-chip"><div class="dash"></div> $350 CAC target</div>
+      <div class="target-note">Blended CAC per Rx request · Paid campaigns only · Click any state to see campaigns</div>
+    </div>
+    <div class="state-grid" id="state-grid">
+      <div class="empty-state">
+        <div class="icon">📊</div>
+        <p>Loading data from Google Sheets…</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="error-banner" id="error-banner"></div>
+</div>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loading-overlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text" id="loading-text">Connecting to Google Sheets…</div>
+</div>
+
+<script>
+// ── CONFIG ─────────────────────────────────────────
+const TARGET_CAC = 350;
+const PROXY      = 'https://corsproxy.io/?';
+const MAX_BAR    = 800; // max CAC for bar scale
+
+let sheetId        = '';
+let sheetGid       = '0';
+let sheetPublished = false;
+let currentFilter  = 'on';
+let prCac          = null;
+let refreshTimer   = null;
+
+// ── PERSIST CONFIG ─────────────────────────────────
+function saveConfig(id, gid, published) {
+  try {
+    localStorage.setItem('tuyo_sheet_id', id);
+    localStorage.setItem('tuyo_sheet_gid', gid);
+    localStorage.setItem('tuyo_sheet_pub', published ? '1' : '0');
+  } catch(e) {}
+}
+function loadConfig() {
+  try {
+    return {
+      id:        localStorage.getItem('tuyo_sheet_id')  || '',
+      gid:       localStorage.getItem('tuyo_sheet_gid') || '0',
+      published: localStorage.getItem('tuyo_sheet_pub') === '1'
+    };
+  } catch(e) { return { id: '', gid: '0', published: false }; }
+}
+
+// ── TABS ───────────────────────────────────────────
+function switchTab(tab) {
+  document.getElementById('tab-upload').classList.toggle('active', tab === 'upload');
+  document.getElementById('tab-url').classList.toggle('active', tab === 'url');
+  document.getElementById('panel-upload').style.display = tab === 'upload' ? 'block' : 'none';
+  document.getElementById('panel-url').style.display   = tab === 'url'    ? 'block' : 'none';
+}
+
+// ── FILE UPLOAD ────────────────────────────────────
+function handleDragOver(e) {
+  e.preventDefault();
+  document.getElementById('drop-zone').classList.add('dragover');
+}
+function handleDragLeave(e) {
+  document.getElementById('drop-zone').classList.remove('dragover');
+}
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('drop-zone').classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) loadFile(file);
+}
+function handleFileInput(e) {
+  const file = e.target.files[0];
+  if (file) loadFile(file);
+  e.target.value = ''; // reset so same file can be re-uploaded
+}
+function loadFile(file) {
+  if (!file.name.endsWith('.csv') && file.type !== 'text/csv') {
+    const errEl = document.getElementById('upload-error');
+    if (errEl) { errEl.textContent = 'Please upload a .csv file.'; errEl.style.display = 'block'; }
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const text = e.target.result;
+    const rows = parseCSV(text);
+    const data = parseBudgetCalculator(rows);
+    if (data.campaigns.length === 0) {
+      const errEl = document.getElementById('upload-error');
+      if (errEl) { errEl.textContent = 'No campaign data found. Make sure this is the Budget Calculator sheet (not the Daily Rx sheet).'; errEl.style.display = 'block'; }
+      return;
+    }
+    // Save filename as label
+    try { localStorage.setItem('tuyo_file_name', file.name); } catch(e) {}
+    renderGrid(data);
+    document.getElementById('setup-screen').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    document.getElementById('last-updated').textContent =
+      file.name + ' · ' + new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+  };
+  reader.readAsText(file);
+}
+
+// ── SETUP ──────────────────────────────────────────
+function extractSheetId(url) {
+  // Handle published /e/ URLs: /spreadsheets/d/e/PUBLISHED_ID/pub...
+  const pub = url.match(/\/spreadsheets\/d\/e\/([a-zA-Z0-9\-_]+)/);
+  if (pub) return { id: pub[1], published: true };
+  // Regular sheet ID
+  const reg = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9\-_]+)/);
+  if (reg) return { id: reg[1], published: false };
+  return null;
+}
+function extractGid(url) {
+  const m = url.match(/[#&?]gid=(\d+)/);
+  return m ? m[1] : '0';
+}
+function buildCsvUrl(id, gid, published) {
+  if (published) {
+    // Published URL format — just swap pubhtml → pub?output=csv
+    return `https://docs.google.com/spreadsheets/d/e/${id}/pub?output=csv&gid=${gid}`;
+  }
+  return `https://docs.google.com/spreadsheets/d/${id}/pub?output=csv&gid=${gid}`;
+}
+
+async function connectSheet() {
+  const urlInput = document.getElementById('sheet-url-input').value.trim();
+  const gidInput = document.getElementById('sheet-gid-input').value.trim();
+  const errEl    = document.getElementById('setup-error');
+  errEl.style.display = 'none';
+
+  const parsed = extractSheetId(urlInput);
+  if (!parsed) {
+    errEl.textContent = 'Could not find a valid Google Sheets URL. Make sure it contains /spreadsheets/d/...';
+    errEl.style.display = 'block';
+    return;
+  }
+  const gid = gidInput || extractGid(urlInput) || '0';
+
+  document.getElementById('connect-btn').disabled = true;
+  document.getElementById('connect-btn').textContent = 'Connecting…';
+
+  sheetId        = parsed.id;
+  sheetGid       = gid;
+  sheetPublished = parsed.published;
+  saveConfig(parsed.id, gid, parsed.published);
+
+  const ok = await loadData(true);
+  if (!ok) {
+    document.getElementById('connect-btn').disabled = false;
+    document.getElementById('connect-btn').textContent = 'Connect & Load Dashboard';
+    errEl.textContent = 'Could not load the sheet. Make sure it is published to web as CSV (File → Share → Publish to web → select tab → CSV).';
+    errEl.style.display = 'block';
+  }
+}
+
+function showSetup() {
+  document.getElementById('setup-screen').style.display = 'flex';
+  document.getElementById('dashboard').style.display = 'none';
+  const cfg = loadConfig();
+  if (cfg.id) document.getElementById('sheet-url-input').value =
+    `https://docs.google.com/spreadsheets/d/${cfg.id}`;
+  document.getElementById('sheet-gid-input').value = cfg.gid !== '0' ? cfg.gid : '';
+}
+
+// ── FETCH & PARSE ──────────────────────────────────
+async function fetchCsv(url) {
+  const proxies = [
+    '', // direct first
+    'https://corsproxy.io/?',
+    'https://api.allorigins.win/raw?url=',
+    'https://thingproxy.freeboard.io/fetch/',
+  ];
+  let lastErr;
+  for (const proxy of proxies) {
+    try {
+      const fetchUrl = proxy ? proxy + encodeURIComponent(url) : url;
+      const r = await fetch(fetchUrl, { cache: 'no-store' });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const text = await r.text();
+      // Sanity check — if it's an HTML error page, skip
+      if (text.trim().startsWith('<') && !text.includes(',')) throw new Error('Got HTML, not CSV');
+      return text;
+    } catch(e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr || new Error('All fetch attempts failed');
+}
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [], field = '', inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"') { inQ = !inQ; continue; }
+    if (c === ',' && !inQ) { row.push(field.trim()); field = ''; continue; }
+    if ((c === '\n' || (c === '\r' && text[i+1] === '\n')) && !inQ) {
+      if (c === '\r') i++;
+      row.push(field.trim()); rows.push(row); row = []; field = '';
+      continue;
+    }
+    if (c === '\r') continue;
+    field += c;
+  }
+  if (field || row.length) { row.push(field.trim()); rows.push(row); }
+  return rows;
+}
+
+function parseNum(s) {
+  if (!s || s === 'nan' || s === 'No Sale' || s === 'No sale') return null;
+  const n = parseFloat(s.replace(/[\$,\s]/g, ''));
+  return isNaN(n) ? null : n;
+}
+
+// State detection — covers Google naming ("Puerto Rico", "California", etc.)
+// and Meta naming ("CA", "TX", "FL", "NY", "PR")
+function detectState(name) {
+  if (!name) return 'Other';
+  const n = name.toUpperCase();
+  if (/PUERTO.RICO|[\s\-\|]PR[\s\-\|]|\bPR\b|PR\-QC|PR\-PA/.test(n)) return 'Puerto Rico';
+  if (/CALIFORNIA|\bCA\b|[\s\-]CA[\s\-\|]|CA\-ESP|CA\-ENG/.test(n)) return 'California';
+  if (/\bTEXAS\b|[\s\-\|]TX[\s\-\|]|\bTX\b|TX\-ESP|TX\-ENG|HOUSTON|DALLAS/.test(n)) return 'Texas';
+  if (/FLORIDA|[\s\-\|]FL[\s\-\|]|\bFL\b|FL\-ESP|FL\-ENG|MIAMI/.test(n)) return 'Florida';
+  if (/NEW.YORK|[\s\-\|]NY[\s\-\|]|\bNY\b|NY\-ESP|NY\-ENG/.test(n)) return 'New York';
+  if (/NEW.JERSEY|[\s\-\|]NJ[\s\-\|]|\bNJ\b/.test(n)) return 'New Jersey';
+  if (/ARIZONA|\bAZ\b/.test(n)) return 'Arizona';
+  if (/NEW.MEXICO|\bNM\b/.test(n)) return 'New Mexico';
+  return 'Other';
+}
+
+function parseBudgetCalculator(rows) {
+  const summary = {};
+  let headerRowIdx = -1;
+
+  // Find header row and extract summary stats
+  for (let i = 0; i < Math.min(rows.length, 20); i++) {
+    const r = rows[i];
+    if (!r[0]) continue;
+    const k = r[0].trim();
+    if (k.includes('CAC Meta'))   summary.cacMeta   = parseNum(r[1]);
+    if (k.includes('CAC Google')) summary.cacGoogle = parseNum(r[1]);
+    if (k.includes('CAC Rx'))     summary.cacRx     = parseNum(r[1]);
+    if (k.includes('CAC CP'))     summary.cacCP     = parseNum(r[1]);
+    if (k.includes('Rx/Day'))     summary.rxDay     = parseNum(r[1]) || parseNum(r[3]);
+    // Detect header row: has "Status" in col[4] or "Campaign" in col[5]
+    if ((r[4] && r[4].trim() === 'Status') ||
+        (r[5] && r[5].toLowerCase().includes('campaign name'))) {
+      headerRowIdx = i;
+    }
+  }
+
+  // Fallback: look further
+  if (headerRowIdx === -1) {
+    for (let i = 0; i < rows.length; i++) {
+      if (rows[i][4]?.trim() === 'Status' || rows[i][5]?.toLowerCase().includes('campaign')) {
+        headerRowIdx = i; break;
+      }
+    }
+  }
+  if (headerRowIdx === -1) return { campaigns: [], summary };
+
+  // Also get totals from footer rows
+  for (let i = headerRowIdx + 1; i < rows.length; i++) {
+    const r = rows[i];
+    if (!r[0] && r[8]) {
+      const rx = parseNum(r[8]);
+      const sp = parseNum(r[10]);
+      if (rx && sp && rx > 10) {
+        summary.totalRx    = rx;
+        summary.totalSpend = sp;
+        break;
+      }
+    }
+  }
+
+  // Also scan for "Current Prescription" and "Blended CAC" from bottom rows
+  for (let i = headerRowIdx + 1; i < rows.length; i++) {
+    const r = rows[i];
+    if (!r[5]) continue;
+    const k = r[5].trim();
+    if (k.includes('Prescription Request') || k.includes('Total Rx')) {
+      if (!summary.totalRx) summary.totalRx = parseNum(r[6]) || parseNum(r[7]);
+    }
+    if (k.includes('Blended Rx CAC') || k.includes('December Rx CAC') ||
+        k.includes('March Rx CAC') || k.includes('Rx CAC')) {
+      if (!summary.cacRx && r[6]) summary.cacRx = parseNum(r[6]);
+    }
+  }
+
+  // Parse campaigns
+  const campaigns = [];
+  const validChannels = new Set(['Google', 'Meta', 'TikTok', 'google', 'meta', 'tiktok']);
+  
+  for (let i = headerRowIdx + 1; i < rows.length; i++) {
+    const r = rows[i];
+    if (!r[0] || !r[0].trim()) continue;
+    const channel = r[0].trim();
+    if (!validChannels.has(channel)) continue;
+
+    const status   = (r[4] || '').trim().toUpperCase();
+    const name     = (r[5] || '').trim();
+    if (!name) continue;
+    // Skip footer/summary rows
+    if (/total|monthly|daily|projected|current|simulator|calculator/i.test(name)) continue;
+
+    const rx    = parseNum(r[8]);
+    const spend = parseNum(r[10]);
+    const cac   = parseNum(r[11]);
+    const state = detectState(name);
+
+    campaigns.push({
+      channel: channel.charAt(0).toUpperCase() + channel.slice(1).toLowerCase(),
+      type:   (r[1] || '').trim(),
+      lang:   (r[3] || '').trim(),
+      status: status || 'UNKNOWN',
+      name,
+      rx:    (rx  != null ? rx  : 0),
+      spend: (spend != null ? spend : 0),
+      cac:   cac,
+      state
+    });
+  }
+
+  return { campaigns, summary };
+}
+
+function groupByState(campaigns, filter) {
+  const states = {};
+  for (const c of campaigns) {
+    // Filter: 'on' = only ON, 'all' = everything
+    if (filter === 'on' && c.status !== 'ON') {
+      // still add to state for status count, but don't count in CAC calc
+    }
+    if (!states[c.state]) states[c.state] = [];
+    states[c.state].push(c);
+  }
+  return states;
+}
+
+function blended(campaigns) {
+  const active = campaigns.filter(c => c.status === 'ON');
+  const totalRx    = active.reduce((s, c) => s + c.rx, 0);
+  const totalSpend = active.reduce((s, c) => s + c.spend, 0);
+  return {
+    rx: totalRx,
+    spend: totalSpend,
+    cac: totalRx > 0 ? totalSpend / totalRx : null,
+    onCount:   campaigns.filter(c => c.status === 'ON').length,
+    offCount:  campaigns.filter(c => c.status === 'OFF').length,
+    todoCount: campaigns.filter(c => c.status === 'TO DO').length,
+  };
+}
+
+// ── RENDER ─────────────────────────────────────────
+function cacColor(cac) {
+  if (cac == null) return 'none';
+  if (cac <= TARGET_CAC) return 'green';
+  if (cac <= TARGET_CAC * 1.4) return 'amber';
+  return 'red';
+}
+
+function fmtCac(cac) {
+  if (cac == null) return 'No Rx';
+  return '$' + Math.round(cac).toLocaleString();
+}
+function fmtSpend(s) {
+  if (!s) return '—';
+  if (s >= 1000) return '$' + (s/1000).toFixed(1) + 'K';
+  return '$' + Math.round(s);
+}
+function vsPR(cac) {
+  if (prCac == null || cac == null) return '';
+  const diff = Math.round(((cac - prCac) / prCac) * 100);
+  if (Math.abs(diff) < 3) return `<span class="card-vs-pr same">≈ PR</span>`;
+  if (diff < 0) return `<span class="card-vs-pr better">${Math.abs(diff)}% below PR</span>`;
+  return `<span class="card-vs-pr worse">${diff}% above PR</span>`;
+}
+
+function campRowHtml(c) {
+  const cls = c.status === 'ON' ? 'on' : c.status === 'OFF' ? 'off' : 'todo';
+  const cacCls = cacColor(c.cac);
+  const cacStr = c.cac ? fmtCac(c.cac) : (c.spend > 0 ? '<span class="camp-note">spend, no Rx</span>' : '—');
+  const rxStr  = c.status !== 'TO DO' ? c.rx : '—';
+  return `
+    <tr class="status-${cls}">
+      <td><span class="camp-status ${cls}">${c.status}</span></td>
+      <td class="camp-name">${c.name}</td>
+      <td class="camp-ch">${c.channel}</td>
+      <td class="camp-rx">${rxStr}</td>
+      <td class="camp-cac ${cacCls}">${cacStr}</td>
+    </tr>`;
+}
+
+function stateCardHtml(state, campaigns, idx) {
+  const b       = blended(campaigns);
+  const color   = cacColor(b.cac);
+  const isPR    = state === 'Puerto Rico';
+  const barPct  = b.cac ? Math.min((b.cac / MAX_BAR) * 100, 100) : 0;
+  const targetPct = (TARGET_CAC / MAX_BAR) * 100;
+  const lowVol  = !isPR && b.rx > 0 && b.rx < 10;
+  const allCamps = [...campaigns].sort((a,b2) => {
+    const order = { ON:0, OFF:1, 'TO DO':2 };
+    return (order[a.status]||3) - (order[b2.status]||3);
+  });
+
+  const delay = `animation-delay: ${idx * 0.07}s`;
+
+  return `
+  <div class="state-card${isPR ? ' pr-card' : ''}" style="${delay}" id="card-${state.replace(/\s/g,'-')}">
+    <div class="card-header" onclick="toggleCard('${state.replace(/\s/g,'-')}')">
+      <div class="card-top">
+        <div>
+          <div class="card-state-name">
+            ${state}
+            ${isPR ? '<span class="card-baseline-tag">BASELINE</span>' : ''}
+            ${lowVol ? `<span class="low-vol-tag">low vol</span>` : ''}
+          </div>
+        </div>
+        <div class="card-cac ${color}">${fmtCac(b.cac)}</div>
+      </div>
+      <div class="card-bar-wrap">
+        <div class="card-bar ${color}" style="width:${barPct}%"></div>
+        <div class="card-target-tick" style="left:${targetPct}%"></div>
+      </div>
+      <div class="card-meta">
+        <div class="card-meta-item">Rx <span>${b.rx}</span></div>
+        <div class="card-meta-item">Spend <span>${fmtSpend(b.spend)}</span></div>
+        ${!isPR ? vsPR(b.cac) : ''}
+      </div>
+    </div>
+
+    <div class="status-row">
+      ${b.onCount   ? `<div class="status-pill"><div class="dot on"></div><strong>${b.onCount}</strong> ON</div>` : ''}
+      ${b.offCount  ? `<div class="status-pill"><div class="dot off"></div><strong>${b.offCount}</strong> OFF</div>` : ''}
+      ${b.todoCount ? `<div class="status-pill"><div class="dot todo"></div><strong>${b.todoCount}</strong> TO DO</div>` : ''}
+    </div>
+
+    <button class="card-expand-btn" id="expand-btn-${state.replace(/\s/g,'-')}"
+      onclick="toggleDrawer('${state.replace(/\s/g,'-')}'); event.stopPropagation()">
+      <span class="expand-arrow" id="arrow-${state.replace(/\s/g,'-')}">▾</span>
+      ${campaigns.length} campaign${campaigns.length !== 1 ? 's' : ''}
+    </button>
+
+    <div class="campaigns-drawer" id="drawer-${state.replace(/\s/g,'-')}">
+      <table class="campaigns-table">
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Campaign</th>
+            <th>Channel</th>
+            <th>Rx</th>
+            <th>CAC</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${allCamps.map(c => campRowHtml(c)).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function toggleCard(stateKey) {
+  toggleDrawer(stateKey);
+}
+function toggleDrawer(stateKey) {
+  const drawer = document.getElementById(`drawer-${stateKey}`);
+  const arrow  = document.getElementById(`arrow-${stateKey}`);
+  const btn    = document.getElementById(`expand-btn-${stateKey}`);
+  if (!drawer) return;
+  const isOpen = drawer.classList.contains('open');
+  drawer.classList.toggle('open', !isOpen);
+  arrow.style.transform = isOpen ? '' : 'rotate(180deg)';
+}
+
+function setFilter(f) {
+  currentFilter = f;
+  document.getElementById('filter-on').classList.toggle('active', f === 'on');
+  document.getElementById('filter-all').classList.toggle('active', f === 'all');
+  renderGrid(window._lastData);
+}
+
+function renderGrid(data) {
+  if (!data) return;
+  window._lastData = data;
+  const { campaigns, summary } = data;
+
+  // Summary bar
+  const totalRx    = campaigns.filter(c => c.status === 'ON').reduce((s,c) => s+c.rx, 0);
+  const totalSpend = campaigns.filter(c => c.status === 'ON').reduce((s,c) => s+c.spend, 0);
+  const blendedCac = totalRx > 0 ? totalSpend / totalRx : null;
+
+  const cacEl = document.getElementById('sum-cac-blended');
+  cacEl.textContent = blendedCac ? '$' + Math.round(blendedCac) : '—';
+  cacEl.className   = 'value ' + cacColor(blendedCac);
+  document.getElementById('sum-total-rx').textContent    = summary.totalRx || totalRx || '—';
+  document.getElementById('sum-total-spend').textContent = fmtSpend(summary.totalSpend || totalSpend);
+  document.getElementById('sum-cac-meta').textContent    = summary.cacMeta   ? '$' + Math.round(summary.cacMeta)   : '—';
+  document.getElementById('sum-cac-google').textContent  = summary.cacGoogle ? '$' + Math.round(summary.cacGoogle) : '—';
+
+  // Group by state
+  const grouped = groupByState(campaigns, currentFilter);
+
+  // State display order — PR first, then by Rx desc
+  const stateOrder = ['Puerto Rico', 'California', 'Texas', 'Florida', 'New York', 'New Jersey'];
+  const keys = [
+    ...stateOrder.filter(s => grouped[s]),
+    ...Object.keys(grouped).filter(s => !stateOrder.includes(s) && s !== 'Other'),
+    ...(grouped['Other'] ? ['Other'] : [])
+  ];
+
+  // Get PR CAC for comparison
+  if (grouped['Puerto Rico']) {
+    prCac = blended(grouped['Puerto Rico']).cac;
+  }
+
+  const grid = document.getElementById('state-grid');
+  if (keys.length === 0) {
+    grid.innerHTML = `<div class="empty-state"><div class="icon">🔍</div><p>No campaign data found. Check that your sheet is the Budget Calculator format.</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = keys.map((state, i) => stateCardHtml(state, grouped[state], i)).join('');
+
+  // Timestamp
+  document.getElementById('last-updated').textContent =
+    'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+// ── LOAD DATA ──────────────────────────────────────
+async function loadData(firstLoad = false) {
+  const overlay  = document.getElementById('loading-overlay');
+  const loadText = document.getElementById('loading-text');
+  const errBanner = document.getElementById('error-banner');
+  const refreshBtn = document.getElementById('refresh-btn');
+
+  overlay.classList.add('show');
+  loadText.textContent = firstLoad ? 'Connecting to Google Sheets…' : 'Refreshing data…';
+  refreshBtn.classList.add('spinning');
+  errBanner.classList.remove('show');
+
+  try {
+    const csvUrl = buildCsvUrl(sheetId, sheetGid, sheetPublished);
+    const text   = await fetchCsv(csvUrl);
+    const rows   = parseCSV(text);
+    const data   = parseBudgetCalculator(rows);
+
+    if (data.campaigns.length === 0) {
+      throw new Error('No campaign data found. Make sure you are pointing to the Budget Calculator sheet tab.');
+    }
+
+    renderGrid(data);
+
+    if (firstLoad) {
+      document.getElementById('setup-screen').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+    }
+
+    // Auto-refresh every 5 minutes
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(() => loadData(), 5 * 60 * 1000);
+
+    overlay.classList.remove('show');
+    refreshBtn.classList.remove('spinning');
+    return true;
+
+  } catch(e) {
+    overlay.classList.remove('show');
+    refreshBtn.classList.remove('spinning');
+    errBanner.innerHTML = `
+      <strong>Could not load data.</strong> ${e.message}<br>
+      Make sure the sheet is <strong>published to web as CSV</strong> (File → Share → Publish to web) and try refreshing.
+      <br><small style="opacity:0.7;margin-top:4px;display:block">${e}</small>`;
+    errBanner.classList.add('show');
+    return false;
+  }
+}
+
+// ── INIT ───────────────────────────────────────────
+(function init() {
+  const cfg = loadConfig();
+  if (cfg.id) {
+    sheetId        = cfg.id;
+    sheetGid       = cfg.gid;
+    sheetPublished = cfg.published;
+    document.getElementById('setup-screen').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    loadData(false);
+  }
+  document.getElementById('sheet-gid-input').value = cfg.gid !== '0' ? cfg.gid : '';
+})();
+</script>
+</body>
+</html>
